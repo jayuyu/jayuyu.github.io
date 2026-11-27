@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>强网杯青少赛 | Reverse</title><meta name="author" content="Jayuyu"><meta name="copyright" content="Jayuyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="WEB：web1：  打开题目发现传参的方法不对（上图）：   bp抓包改成POST传参直接传个1，拿到flag（上图）： web02:代码审计：   访问文件并传参：   拿到flag：   MISC1：misc1：首先拼接四张二维码：   接着解码:   拿到flag：   misc2:打开文件发现文件头为gif：   更改文件后缀，用工具拆分：   拿到flag：   REVERSE1.En">
+<meta property="og:type" content="article">
+<meta property="og:title" content="强网杯青少赛">
+<meta property="og:url" content="https://jayuyu.github.io/posts/b5d3/index.html">
+<meta property="og:site_name" content="Reverse">
+<meta property="og:description" content="WEB：web1：  打开题目发现传参的方法不对（上图）：   bp抓包改成POST传参直接传个1，拿到flag（上图）： web02:代码审计：   访问文件并传参：   拿到flag：   MISC1：misc1：首先拼接四张二维码：   接着解码:   拿到flag：   misc2:打开文件发现文件头为gif：   更改文件后缀，用工具拆分：   拿到flag：   REVERSE1.En">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jayuyu.github.io/img/avater.png">
+<meta property="article:published_time" content="2025-12-21T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-27T12:05:24.944Z">
+<meta property="article:author" content="Jayuyu">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jayuyu.github.io/img/avater.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "强网杯青少赛",
+  "url": "https://jayuyu.github.io/posts/b5d3/",
+  "image": "https://jayuyu.github.io/img/avater.png",
+  "datePublished": "2025-12-21T04:00:00.000Z",
+  "dateModified": "2026-11-27T12:05:24.944Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Jayuyu",
+      "url": "https://jayuyu.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/avater.png"><link rel="canonical" href="https://jayuyu.github.io/posts/b5d3/index.html"><link rel="preconnect"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '强网杯青少赛',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Reverse" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+  window.addEventListener('load', preloader.endLoading)
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">27</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-list"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> about</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/back.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/yes.png" alt="Logo"><span class="site-name">Reverse</span></a><a class="nav-page-title" href="/"><span class="site-name">强网杯青少赛</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-list"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> about</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">强网杯青少赛</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-12-21T04:00:00.000Z" title="发表于 2025-12-21 12:00:00">2025-12-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-27T12:05:24.944Z" title="更新于 2026-11-27 20:05:24">2026-11-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/CTF/">CTF</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="WEB："><a href="#WEB：" class="headerlink" title="WEB："></a><strong>WEB：</strong></h1><h2 id="web1："><a href="#web1：" class="headerlink" title="web1："></a>web1：</h2><!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415181941-f43ec043-c278-42ab-8ee2-a8bac08a5949.png"></p>
+<p><strong>打开题目发现传参的方法不对（上图）：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415220699-75dbe579-ea2f-4b87-be00-756720024c76.png"></p>
+<p><strong>bp抓包改成POST传参直接传个1，拿到flag（上图）：</strong></p>
+<h2 id="web02"><a href="#web02" class="headerlink" title="web02:"></a><strong>web02:</strong></h2><p>代码审计：</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732426913300-2be79731-e3a6-4391-b85e-ae97f42670af.png"></p>
+<p><strong>访问文件并传参：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732427157677-f1e02e22-d39c-427f-bd9a-e80eb3c37bc5.png"></p>
+<p><strong>拿到flag：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732427209862-87a6af80-7264-467c-b082-2f77cc562519.png"></p>
+<h1 id="MISC1："><a href="#MISC1：" class="headerlink" title="MISC1："></a><strong>MISC1：</strong></h1><h2 id="misc1："><a href="#misc1：" class="headerlink" title="misc1："></a>misc1：</h2><p><strong>首先拼接四张二维码：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415377120-0c138ca1-2813-488c-8782-fbf262a9051d.png"></p>
+<p><strong>接着解码:</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415449245-e1fb7c7e-6220-413d-9de2-8d362a807b00.png"></p>
+<p><strong>拿到flag：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415480431-3372b512-9a4b-4b47-9d83-76db1fc0c305.png"></p>
+<h2 id="misc2"><a href="#misc2" class="headerlink" title="misc2:"></a>misc2:</h2><p><strong>打开文件发现文件头为gif：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732427372088-e0570f6b-6705-49ea-b815-26d3b5aefa0d.png"></p>
+<p><strong>更改文件后缀，用工具拆分：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732425975363-b1056130-3699-498c-9e45-77bbd8c9bc7b.png"></p>
+<p><strong>拿到flag：</strong></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732427521044-ef637d5e-070c-4aa3-befe-87127c424023.png"></p>
+<h1 id="REVERSE"><a href="#REVERSE" class="headerlink" title="REVERSE"></a>REVERSE</h1><h3 id="1-EnterGame"><a href="#1-EnterGame" class="headerlink" title="1.EnterGame"></a>1.EnterGame</h3><!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415563170-0de959e1-1b6b-4d88-83d2-69830be67d88.png"></p>
+<p>经过查位数之后，我们打开这个之后，发现有个cha20加密，输入是s，s2是密文（以为是s1和s2比较），点开加密看看</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732415742242-7599fccc-3828-455a-9e34-29b6245e28a0.png"></p>
+<p>判断出加密后的密文是s1</p>
+<p>这个发现chacha20_block的参数都是已知量，后面又是一个异或，直接使用对称试试，随便输入参数</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732416259173-0efeca8b-f071-4e26-9c68-7a8da51bddbf.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732416302668-48485350-bdb4-4d4d-a8b1-f23ef2e651c8.png"></p>
+<p>然后直接运行到加密后的值点开S1值</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732416334214-d84776a6-4a36-4e0a-a24e-2d71ba9ef1c8.png"></p>
+<h3 id="2-apk"><a href="#2-apk" class="headerlink" title="2.apk"></a>2.apk</h3><p>这个题卡很久的原因就是不知道系统库这个定义是什么，</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732441246296-8795dce6-f713-440f-8166-666525e08c02.png"></p>
+<p>看到这个很明显的native层逆向，，直接ida反编译.so文件</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732441392574-c5c85d82-43ee-4a2b-842c-97da3bc358bd.png"></p>
+<p>这里必须得注意看逻辑，就是那个v16进行一个rc4加密加上DES加密，</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732441439447-cf2b62f6-57c7-4be4-8ecc-5ee32da89b65.png"></p>
+<p>其实点进去这个RC4之后发现都系统函数，所以一定要注意，两个加密的密钥都是flagflag，最终进行异或再比较。</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">from</span> Crypto.Cipher <span class="keyword">import</span> ARC4, DES</span><br><span class="line"></span><br><span class="line"><span class="comment"># 密钥（必须是16位）</span></span><br><span class="line">key = <span class="string">b&#x27;flagflag&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 要加密的数据</span></span><br><span class="line">data = <span class="string">b&quot;\x61\x34\x63\x33\x66\x38\x39\x32\x37\x64\x39\x62\x38\x65\x36\x64\x36\x65\x34\x38\x33\x66\x61\x32\x63\x64\x30\x31\x39\x33\x62\x30\x61\x36\x65\x32\x66\x31\x39\x63\x38\x62\x34\x37\x64\x35\x61\x38\x66\x33\x63\x37\x61\x39\x31\x65\x38\x64\x34\x62\x39\x66\x36\x37&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建ARC4对象并进行加密</span></span><br><span class="line">cipher = ARC4.new(key)</span><br><span class="line">RC4_res = cipher.encrypt(data)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;Encrypted data:&quot;</span>, <span class="built_in">len</span>(RC4_res))</span><br><span class="line">cipher = DES.new(key, DES.MODE_ECB)</span><br><span class="line">DES_data = cipher.encrypt(RC4_res)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;Encrypted data:&quot;</span>, <span class="built_in">len</span>(<span class="built_in">list</span>(DES_data)))</span><br><span class="line"></span><br><span class="line">res= [<span class="number">0x1E</span>, <span class="number">0x58</span>, <span class="number">0x81</span>, <span class="number">0x79</span>, <span class="number">0x1A</span>, <span class="number">0xD9</span>, <span class="number">0x62</span>, <span class="number">0xF4</span>, <span class="number">0xE3</span>, <span class="number">0x9E</span>, <span class="number">0xA7</span>, <span class="number">0xA6</span>, <span class="number">0xA9</span>, <span class="number">0x01</span>, <span class="number">0x00</span>, <span class="number">0x78</span>, <span class="number">0xA6</span>, <span class="number">0x2D</span>, <span class="number">0xC6</span>, <span class="number">0xF3</span>, <span class="number">0xC8</span>, <span class="number">0x1F</span>, <span class="number">0x14</span>, <span class="number">0x47</span>, <span class="number">0x95</span>, <span class="number">0x4F</span>, <span class="number">0xF1</span>, <span class="number">0xCB</span>, <span class="number">0xA1</span>, <span class="number">0xBE</span>, <span class="number">0xD0</span>, <span class="number">0xAF</span>, <span class="number">0x93</span>, <span class="number">0xAF</span>, <span class="number">0x33</span>, <span class="number">0x81</span>, <span class="number">0x50</span>, <span class="number">0xAB</span>, <span class="number">0xDD</span>, <span class="number">0x89</span>, <span class="number">0xE2</span>, <span class="number">0x8E</span>]</span><br><span class="line">res_key1 = <span class="built_in">list</span>(DES_data)</span><br><span class="line">res_key0 = <span class="number">0x21</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># print(&quot;res_key1:&quot;, hex(ord(&#x27;l&#x27;)^res_key0^res_key1[1]))</span></span><br><span class="line">index = <span class="number">0</span></span><br><span class="line">flag = <span class="string">&quot;&quot;</span></span><br><span class="line"><span class="keyword">while</span> index &lt; <span class="number">42</span>:</span><br><span class="line">    <span class="keyword">for</span> char <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">32</span>, <span class="number">127</span>):</span><br><span class="line">        <span class="keyword">if</span> char^res_key0^res_key1[index] == res[index]:</span><br><span class="line">            <span class="comment"># print(&quot;get char:&quot;, chr(char))</span></span><br><span class="line">            flag += <span class="built_in">chr</span>(char)</span><br><span class="line">            index += <span class="number">1</span></span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;flag:&quot;</span>, flag)</span><br></pre></td></tr></table></figure>
+
+<h1 id="Crypto"><a href="#Crypto" class="headerlink" title="Crypto"></a>Crypto</h1><h3 id="1-Classics"><a href="#1-Classics" class="headerlink" title="1.Classics"></a>1.Classics</h3><p>下载并打开文件</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732418298571-9a6143fc-def3-42d7-861e-36b76c6e8cb2.png">网上找一个CiberChef</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732418422585-1efb486c-db2a-4b52-b369-309bb6b5ba36.png"></p>
+<p>倒回解密</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732418465323-f3b1e832-c6be-4315-88db-cf186a3cca29.png"></p>
+<p>Encod改为Decode</p>
+<p>To改为From</p>
+<h3 id="2-AES"><a href="#2-AES" class="headerlink" title="2.AES"></a>2.AES</h3><p>打开之后发现就是一个AES加密，这里可以点开这个key和IV，明文是那个hello，Bob！</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732420301893-2202e435-3922-488f-a4f3-597bc9226295.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732420285396-39afa00d-0dc5-46ad-b73b-9deb5e206450.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732420202855-6453a5cb-0f82-4777-9e2d-d182906de0be.png"></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/image/1732420089062-b984975d-bdb4-4c0e-a35a-4329348cdfd5.png"></p>
+<p>直接在线加密就可以了。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://jayuyu.github.io">Jayuyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://jayuyu.github.io/posts/b5d3/">https://jayuyu.github.io/posts/b5d3/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://jayuyu.github.io" target="_blank">Reverse</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avater.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="/pluginsSrc/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="/pluginsSrc/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/f8da/" title="frida检测"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">frida检测</div></div><div class="info-2"><div class="info-item-1">[翻译]多种特征检测 Frida-外文翻译-看雪-安全社区|安全招聘|kanxue.com 对于Frida的一些思考 https://bailan2.github.io/2025/02/11/Android-frida_root%E6%A3%80%E6%B5%8B&#x2F;#%E5%B8%B8%E8%A7%84%E7%9A%84root%E6%A3%80%E6%B5%8B ptrace占坑前置知识在Linux，Andorid系统中，一个进程在正常情况下只能被一个调试器附加，这也是很多反调试检测利用的一个特点，当一个进程调用 ptrace(PTRACE_TRACEME)  的时候，如果已经有其他进程附加，那么这个调用就会返回-1失败 ptrace基本原理在类 UNIX 系统中（包括 Linux 和 Android），ptrace 是一个系统调用，主要用于进程间的调试。调试器（如 gdb）利用 ptrace...</div></div></div></a><a class="pagination-related" href="/posts/61a1/" title="反调试"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">反调试</div></div><div class="info-2"><div class="info-item-1">反调试的解决手段有直接修改跳转，如改jz为jnz 或者修改标志位 nop反调试（去找退出函数直接改成retn） 插件小幽灵 1.静态反调试1.跟PEB有关1.isdebuggerpresent  对于这种最简单说的调用windows API的反调试，可以看到这里有两个分支，一个是直接退出（在检测到调试的情况下），一边是正常运行的代码，这里其实可以现在反调试前下断点，然后运行到判断前面和判断那里，修改零标志位ZF为1，就可以绕过反调试。 如果遇到发现不了调试函数的情况的话，也许可以尝试在退出函数那里下断点 比如一般的反调试的退出手段都是调用exit void AntiDebug()&#123;                //反调试函数    bool IsBeingDebugged=checkIsDebug();//通过某种方式判断当前程序是否正在被调试    if (IsBeingDebugged)&#123;        //如果正在被调试        exit();                                //退出程序   ...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Jayuyu</div><div class="author-info-description">Jayuyu</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">27</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/jayuyu"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#WEB%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">WEB：</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#web1%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">web1：</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#web02"><span class="toc-number">1.2.</span> <span class="toc-text">web02:</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#MISC1%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">MISC1：</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#misc1%EF%BC%9A"><span class="toc-number">2.1.</span> <span class="toc-text">misc1：</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#misc2"><span class="toc-number">2.2.</span> <span class="toc-text">misc2:</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#REVERSE"><span class="toc-number">3.</span> <span class="toc-text">REVERSE</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-EnterGame"><span class="toc-number">3.0.1.</span> <span class="toc-text">1.EnterGame</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-apk"><span class="toc-number">3.0.2.</span> <span class="toc-text">2.apk</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Crypto"><span class="toc-number">4.</span> <span class="toc-text">Crypto</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Classics"><span class="toc-number">4.0.1.</span> <span class="toc-text">1.Classics</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-AES"><span class="toc-number">4.0.2.</span> <span class="toc-text">2.AES</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/99b/" title="ttEncrypt VMP反编译插件">ttEncrypt VMP反编译插件</a><time datetime="2026-10-25T04:01:00.000Z" title="发表于 2026-10-25 12:01:00">2026-10-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/7c3/" title="色粉产业链的风控对抗">色粉产业链的风控对抗</a><time datetime="2026-10-07T09:58:36.000Z" title="发表于 2026-10-07 17:58:36">2026-10-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/db8f/" title="metasec-花指令">metasec-花指令</a><time datetime="2026-09-20T04:30:00.000Z" title="发表于 2026-09-20 12:30:00">2026-09-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/b04/" title="GFCTF2026-quickJS官方wp">GFCTF2026-quickJS官方wp</a><time datetime="2026-08-15T04:00:00.000Z" title="发表于 2026-08-15 12:00:00">2026-08-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/8b2/" title="去间接跳转——模拟执行学习">去间接跳转——模拟执行学习</a><time datetime="2026-01-15T04:00:00.000Z" title="发表于 2026-01-15 12:00:00">2026-01-15</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;2025 - 2026 By Jayuyu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.4.0-b1</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js"></script><div class="js-pjax"></div><canvas class="fireworks" mobile="false"></canvas><script src="/pluginsSrc/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="/pluginsSrc/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="/pluginsSrc/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="/pluginsSrc/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="true"></script></div></body></html>
