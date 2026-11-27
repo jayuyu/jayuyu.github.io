@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>C++虚函数hook | Reverse</title><meta name="author" content="Jayuyu"><meta name="copyright" content="Jayuyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="调用虚函数的时候，会通过虚表指针找到虚表再找到虚函数地址，可以联想IAT Hook 实现原理：1.获得虚表指针 2.修改虚表的内存保护属性为可读可写 3.修改虚表的虚函数地址为我们的函数地址 4.还原hook，也就是将原函数地址写回到虚表中去 5.还原保护属性 完整代码#include &lt;iostream&gt;#include &lt;windows.h&gt;uintptr_t __pO">
+<meta property="og:type" content="article">
+<meta property="og:title" content="C++虚函数hook">
+<meta property="og:url" content="https://jayuyu.github.io/posts/7551/index.html">
+<meta property="og:site_name" content="Reverse">
+<meta property="og:description" content="调用虚函数的时候，会通过虚表指针找到虚表再找到虚函数地址，可以联想IAT Hook 实现原理：1.获得虚表指针 2.修改虚表的内存保护属性为可读可写 3.修改虚表的虚函数地址为我们的函数地址 4.还原hook，也就是将原函数地址写回到虚表中去 5.还原保护属性 完整代码#include &lt;iostream&gt;#include &lt;windows.h&gt;uintptr_t __pO">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jayuyu.github.io/img/avater.png">
+<meta property="article:published_time" content="2024-12-05T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-27T11:51:58.884Z">
+<meta property="article:author" content="Jayuyu">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jayuyu.github.io/img/avater.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "C++虚函数hook",
+  "url": "https://jayuyu.github.io/posts/7551/",
+  "image": "https://jayuyu.github.io/img/avater.png",
+  "datePublished": "2024-12-05T04:00:00.000Z",
+  "dateModified": "2026-11-27T11:51:58.884Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Jayuyu",
+      "url": "https://jayuyu.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/avater.png"><link rel="canonical" href="https://jayuyu.github.io/posts/7551/index.html"><link rel="preconnect"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'C++虚函数hook',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Reverse" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+  window.addEventListener('load', preloader.endLoading)
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">21</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-list"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> about</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/back.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/yes.png" alt="Logo"><span class="site-name">Reverse</span></a><a class="nav-page-title" href="/"><span class="site-name">C++虚函数hook</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-list"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Links</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> about</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">C++虚函数hook</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2024-12-05T04:00:00.000Z" title="发表于 2024-12-05 12:00:00">2024-12-05</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-27T11:51:58.884Z" title="更新于 2026-11-27 19:51:58">2026-11-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AE%89%E5%85%A8/">安全</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>调用虚函数的时候，会通过虚表指针找到虚表再找到虚函数地址，可以联想IAT Hook</p>
+<h4 id="实现原理："><a href="#实现原理：" class="headerlink" title="实现原理："></a>实现原理：</h4><p>1.获得虚表指针</p>
+<p>2.修改虚表的内存保护属性为可读可写</p>
+<p>3.修改虚表的虚函数地址为我们的函数地址</p>
+<p>4.还原hook，也就是将原函数地址写回到虚表中去</p>
+<p>5.还原保护属性</p>
+<h4 id="完整代码"><a href="#完整代码" class="headerlink" title="完整代码"></a>完整代码</h4><figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;windows.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">uintptr_t</span> __pOldFunction = <span class="literal">NULL</span>;  <span class="comment">// 使用 uintptr_t 来存储函数地址</span></span><br><span class="line"><span class="type">uintptr_t</span> __pOldFunctionAddress = <span class="literal">NULL</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MyTest</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MyTest</span>() &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;MyTest::MyTest()\r\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">MyTest</span>() &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;MyTest::~MyTest()\r\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">print</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Vritual</span><span class="params">()</span></span>;  <span class="comment">// 虚函数声明</span></span><br><span class="line">    <span class="type">int</span> m_Number;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">MyTest::Vritual</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;原虚函数Vritual,未被hook\r\n\r\n&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">MyVirtual</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;已被hook，我们自己的函数\r\n\r\n&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">MyTest::print</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;void MyTest::print()\r\n&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span>* argv[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    MyTest test;</span><br><span class="line">    MyTest&amp; obj = test;</span><br><span class="line">    obj.<span class="built_in">Vritual</span>();  <span class="comment">// 虚函数调用，测试作用</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 获取虚表指针地址</span></span><br><span class="line">    <span class="type">uintptr_t</span>* pVftableAddress = *(<span class="type">uintptr_t</span>**)&amp;test; <span class="comment">// 获取虚表指针地址</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 保存原虚函数地址</span></span><br><span class="line">    __pOldFunction = *(<span class="type">uintptr_t</span>*)pVftableAddress;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 修改虚函数表的内存保护</span></span><br><span class="line">    DWORD OldProtect = <span class="number">0</span>;</span><br><span class="line">    DWORD NewProtect = PAGE_EXECUTE_READWRITE;</span><br><span class="line">    <span class="keyword">if</span> (!<span class="built_in">VirtualProtect</span>((<span class="type">void</span>*)pVftableAddress, <span class="built_in">sizeof</span>(<span class="type">uintptr_t</span>), NewProtect, &amp;OldProtect)) &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;VirtualProtect failed\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 将虚函数表中的第一个函数地址替换为 MyVirtual</span></span><br><span class="line">    *(<span class="type">uintptr_t</span>*)pVftableAddress = (<span class="type">uintptr_t</span>)MyVirtual;</span><br><span class="line"></span><br><span class="line">    obj.<span class="built_in">Vritual</span>();  <span class="comment">// 调用被 Hook 的虚函数</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 恢复虚函数地址</span></span><br><span class="line">    *(<span class="type">uintptr_t</span>*)pVftableAddress = __pOldFunction;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 恢复内存保护</span></span><br><span class="line">    <span class="built_in">VirtualProtect</span>((<span class="type">void</span>*)pVftableAddress, <span class="built_in">sizeof</span>(<span class="type">uintptr_t</span>), OldProtect, &amp;OldProtect);</span><br><span class="line"></span><br><span class="line">    obj.<span class="built_in">Vritual</span>();  <span class="comment">// 恢复后再次调用</span></span><br><span class="line">    <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h4 id="解读代码"><a href="#解读代码" class="headerlink" title="解读代码"></a>解读代码</h4><figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyTest</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MyTest</span>() &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;MyTest::MyTest()\r\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">MyTest</span>() &#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;MyTest::~MyTest()\r\n&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">print</span><span class="params">()</span></span>;</span><br><span class="line">    <span class="function"><span class="keyword">virtual</span> <span class="type">void</span> <span class="title">Vritual</span><span class="params">()</span></span>;  <span class="comment">// 虚函数声明</span></span><br><span class="line">    <span class="type">int</span> m_Number;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>定义一个类，</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span>* argv[])</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    MyTest test;</span><br><span class="line">    MyTest &amp;obj = test;    </span><br><span class="line">    obj.<span class="built_in">Vritual</span>();  <span class="comment">// 虚函数调用，测试作用</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>这里创建了一个Mytest类型的对象test，创建了对象的应用obj，调用pbj.Vitrtual,此时会调用MyTest：：Virtual，这是正常的调用</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 获取虚表指针地址</span></span><br><span class="line"><span class="type">uintptr_t</span>* pVftableAddress = *(<span class="type">uintptr_t</span>**)&amp;test; <span class="comment">// 获取虚表指针地址</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>函数表（vtable）是编译器为每个包含虚函数的类维护的一个指针数组，数组中的每个元素指向相应的虚函数的地址。</li>
+<li>这里的 <code>*(uintptr_t**)&amp;test</code> 操作的意思是：首先将 <code>test</code> 强制转换为 <code>MyTest*</code> 类型的指针（通过 <code>&amp;test</code>），然后解引用得到虚函数表的地址。</li>
+<li><code>uintptr_t</code> 是无符号整数类型，它能正确存储指针的地址，不受平台位数限制。</li>
+<li><code>pVftableAddress</code> 现在指向的是 <code>test</code> 对象的虚函数表的地址。</li>
+</ul>
+<p><strong>这里再讲解一下，test本身是一个地址，指向对象，而虚函数表是在是在对象内存布局的第一个位置，而且存储的值是地址！，所以这里的强制转换相当于指向了虚函数表的第一个指针值，也就是虚函数表指向的地址</strong></p>
+<hr>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 修改虚函数表的内存保护</span></span><br><span class="line">DWORD OldProtect = <span class="number">0</span>;</span><br><span class="line">DWORD NewProtect = PAGE_EXECUTE_READWRITE;</span><br><span class="line"><span class="keyword">if</span> (!<span class="built_in">VirtualProtect</span>((<span class="type">void</span>*)pVftableAddress, <span class="built_in">sizeof</span>(<span class="type">uintptr_t</span>), NewProtect, &amp;OldProtect)) &#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;VirtualProtect failed\n&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>这就是修改保护属性</p>
+<figure class="highlight cpp"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 将虚函数表中的第一个函数地址替换为 MyVirtual</span></span><br><span class="line">*(<span class="type">uintptr_t</span>*)pVftableAddress = (<span class="type">uintptr_t</span>)MyVirtual;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>将虚函数指针替换为我们的钩子函数</p>
+<p>通俗的讲，这里的pvftableAddress是指向虚函数表的指针，这里我们替换的是虚函数表的第一个虚函数，所以要解应用虚函数表的指针然后指向第一个函数的地址然后再修改</p>
+<ul>
+<li>通过 <code>pVftableAddress</code> 获取虚函数表的地址。</li>
+<li>通过 <code>*(uintptr_t*)pVftableAddress</code> 访问虚函数表的第一个函数地址。</li>
+<li>用 <code>MyVirtual</code> 的地址（强制转换为 <code>uintptr_t</code>）替换原来虚函数表中第一个函数的地址。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://jayuyu.github.io">Jayuyu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://jayuyu.github.io/posts/7551/">https://jayuyu.github.io/posts/7551/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://jayuyu.github.io" target="_blank">Reverse</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avater.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="/pluginsSrc/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="/pluginsSrc/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/69b4/" title="IATHOOK"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">IATHOOK</div></div><div class="info-2"><div class="info-item-1">IAT HOOK的原理IAT（Import Address Table，导入地址表）是PE文件结构中的一部分，它用于保存程序运行时从动态链接库（DLL）中导入函数的实际地址。当程序调用某个动态链接函数时，会通过IAT访问对应的函数地址。 IAT Hook的核心原理是修改IAT中的函数地址，将其指向一个“替代函数”（hook函数）。这样，当程序调用目标函数时，会跳转到我们的hook函数，从而实现对函数行为的拦截和修改。 这里必须介绍一下IAT表的基本结构 IMAGE_IMPORT_DESCRIPTOR：  每个动态链接库对应一个导入描述符，描述了从该库导入的函数。   包含一个 `FirstThunk` 字段，指向当前模块中对应 DLL 的 Import Address Table（IAT）。  FirstThunk 和 OriginalFirstThunk：  `FirstThunk`：运行时 IAT 表的基址，保存导入函数的实际地址。   `OriginalFirstThunk`：初始化时的函数表，用于保存导入函数的原始信息（部分情况下不可用）。  什么是 Thunk...</div></div></div></a><a class="pagination-related" href="/posts/be45/" title="基于异常处理的HOOK"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">基于异常处理的HOOK</div></div><div class="info-2"><div class="info-item-1">向量化异常处理（Vectored Exception Handling）这个VEH hook的执行流程相当于我们把要执行的内容写进处理异常的代码中，当程序进入异常的时候，会执行这个处理异常的代码，这里的异常情况就是当程序进入断点的时候就是异常情况。然后就会执行这个异常代码。 总流程给被hook函数设置一个跳板以及 跳板函数就是执行hook代码之后要执行回去的代码 int WINAPI My_MessageBoxA(HWND hWnd, LPCTSTR lpText, LPCTSTR lpCaption, UINT uType)&#123;    // 自定义操作，例如修改消息框内容    lpText = &quot;Hooked Message&quot;;    // 执行跳板，跳到原函数的剩余部分    typedef int(WINAPI *OriginalMessageBoxA)(HWND, LPCTSTR, LPCTSTR, UINT);    OriginalMessageBoxA original =...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Jayuyu</div><div class="author-info-description">Jayuyu</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">21</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/jayuyu"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%EF%BC%9A"><span class="toc-number">1.</span> <span class="toc-text">实现原理：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81"><span class="toc-number">2.</span> <span class="toc-text">完整代码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E8%AF%BB%E4%BB%A3%E7%A0%81"><span class="toc-number">3.</span> <span class="toc-text">解读代码</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/f8bf/" title="VN2025">VN2025</a><time datetime="2026-10-25T05:00:00.000Z" title="发表于 2026-10-25 13:00:00">2026-10-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/db8f/" title="metasec-花指令">metasec-花指令</a><time datetime="2026-10-25T04:30:00.000Z" title="发表于 2026-10-25 12:30:00">2026-10-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/99b/" title="ttEncrypt VMP反编译插件">ttEncrypt VMP反编译插件</a><time datetime="2026-10-25T04:01:00.000Z" title="发表于 2026-10-25 12:01:00">2026-10-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/7c3/" title="色粉产业链的风控对抗">色粉产业链的风控对抗</a><time datetime="2026-10-07T09:58:36.000Z" title="发表于 2026-10-07 17:58:36">2026-10-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/b04/" title="GFCTF2026-quickJS官方wp">GFCTF2026-quickJS官方wp</a><time datetime="2026-08-15T04:00:00.000Z" title="发表于 2026-08-15 12:00:00">2026-08-15</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;2025 - 2026 By Jayuyu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.4.0-b1</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js"></script><div class="js-pjax"></div><canvas class="fireworks" mobile="false"></canvas><script src="/pluginsSrc/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="/pluginsSrc/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="/pluginsSrc/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="/pluginsSrc/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="true"></script></div></body></html>
